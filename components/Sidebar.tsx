@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useApp } from '@/context/AppContext';
-import { formatDate, truncateText } from '@/lib/utils';
+import { truncateText } from '@/lib/utils';
 import {
   PlusIcon,
   MessageIcon,
@@ -12,6 +13,7 @@ import {
   ChevronLeftIcon,
   UserIcon,
   LogOutIcon,
+  SparklesIcon,
 } from './Icons';
 
 export default function Sidebar() {
@@ -76,7 +78,15 @@ export default function Sidebar() {
         {/* Header */}
         <div className="p-4 border-b border-white/5">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-lg font-semibold tracking-tight">OwnGPT</h1>
+            <Link href="/" className="flex items-center gap-2 group">
+              <div className="relative">
+                <div className="absolute inset-0 bg-gradient-to-r from-violet-600 to-cyan-500 rounded-lg blur opacity-50 group-hover:opacity-75 transition-opacity" />
+                <div className="relative w-8 h-8 rounded-lg bg-gradient-to-br from-violet-600 to-indigo-600 flex items-center justify-center">
+                  <SparklesIcon size={16} className="text-white" />
+                </div>
+              </div>
+              <span className="text-lg font-semibold tracking-tight">OwnGPT</span>
+            </Link>
             <button
               onClick={() => dispatch({ type: 'TOGGLE_SIDEBAR' })}
               className="p-2 rounded-lg glass-hover lg:hidden"
@@ -160,6 +170,15 @@ export default function Sidebar() {
 
         {/* Footer */}
         <div className="p-3 border-t border-white/5 space-y-1">
+          <Link
+            href="/"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg glass-hover text-sm"
+          >
+            <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+            </svg>
+            Home
+          </Link>
           <button
             onClick={() => dispatch({ type: 'TOGGLE_SETTINGS' })}
             className="w-full flex items-center gap-3 px-3 py-2 rounded-lg glass-hover text-sm"
@@ -167,14 +186,22 @@ export default function Sidebar() {
             <SettingsIcon size={18} />
             Settings
           </button>
-          <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg glass-hover text-sm">
+          <Link
+            href="/about"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg glass-hover text-sm"
+          >
             <UserIcon size={18} />
-            Account
-          </button>
-          <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg glass-hover text-sm text-error/80 hover:text-error">
-            <LogOutIcon size={18} />
-            Sign Out
-          </button>
+            About
+          </Link>
+          <Link
+            href="/contact"
+            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg glass-hover text-sm"
+          >
+            <svg className="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            Contact
+          </Link>
         </div>
       </aside>
     </>

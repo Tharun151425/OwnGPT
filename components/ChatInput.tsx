@@ -2,7 +2,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { useApp } from '@/context/AppContext';
-import { SendIcon, ImageIcon, FileIcon, XIcon, SparklesIcon } from './Icons';
+import { SendIcon, ImageIcon, FileIcon, XIcon, SparklesIcon, GlobeIcon, DocumentIcon } from './Icons';
 import { formatFileSize, getFileType } from '@/lib/utils';
 
 export default function ChatInput() {
@@ -13,6 +13,10 @@ export default function ChatInput() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
+
+  // Web search and document context (lifted from parent)
+  const [webSearchOpen, setWebSearchOpen] = useState(false);
+  const [documentPanelOpen, setDocumentPanelOpen] = useState(false);
 
   // Auto-resize textarea
   useEffect(() => {
@@ -151,6 +155,37 @@ export default function ChatInput() {
               disabled={isDisabled}
             >
               <FileIcon size={18} />
+            </button>
+
+            {/* Web Search Button */}
+            <button
+              type="button"
+              onClick={() => {
+                // Dispatch custom event to open web search modal
+                window.dispatchEvent(new CustomEvent('openWebSearch'));
+              }}
+              className={`p-2 rounded-lg glass-hover transition-colors ${
+                state.settings.offlineMode 
+                  ? 'text-muted/50 cursor-not-allowed' 
+                  : 'text-muted hover:text-accent'
+              }`}
+              title={state.settings.offlineMode ? 'Offline mode active' : 'Search web'}
+              disabled={isDisabled || state.settings.offlineMode}
+            >
+              <GlobeIcon size={18} />
+            </button>
+
+            {/* Document Context Button */}
+            <button
+              type="button"
+              onClick={() => {
+                window.dispatchEvent(new CustomEvent('openDocumentPanel'));
+              }}
+              className="p-2 rounded-lg glass-hover text-muted hover:text-foreground transition-colors"
+              title="Manage document context"
+              disabled={isDisabled}
+            >
+              <DocumentIcon size={18} />
             </button>
           </div>
 

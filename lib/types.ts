@@ -5,6 +5,7 @@ export interface Message {
   content: string;
   timestamp: Date;
   attachments?: Attachment[];
+  webSources?: WebSource[];  // Sources used from web search
 }
 
 export interface Attachment {
@@ -13,6 +14,11 @@ export interface Attachment {
   name: string;
   url: string;
   size: number;
+}
+
+export interface WebSource {
+  url: string;
+  title: string;
 }
 
 export interface Chat {
@@ -51,6 +57,7 @@ export interface Memory {
   id: string;
   key: string;
   value: string;
+  category?: 'preferences' | 'writing_style' | 'rules' | 'general';
   createdAt: Date;
 }
 
@@ -59,4 +66,14 @@ export interface ApiResponse<T> {
   success: boolean;
   data?: T;
   error?: string;
+}
+
+// Document Types
+export interface UserDocument {
+  id: string;
+  filename: string;
+  type: string;
+  has_text: boolean;
+  text_preview: string | null;
+  created_at: string;
 }

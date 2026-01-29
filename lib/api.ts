@@ -1,8 +1,12 @@
 import { ApiResponse, Chat, Message, Settings, User, Memory, ConnectionStatus } from './types';
 
 // API Configuration
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001';
+// Backend runs on port 8000, can be overridden with env var (e.g., ngrok URL)
+const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 const OLLAMA_URL = process.env.NEXT_PUBLIC_OLLAMA_URL || 'http://localhost:11434';
+
+// Default user ID for local-first usage (can be changed for multi-user)
+const DEFAULT_USER_ID = process.env.NEXT_PUBLIC_USER_ID || 'local-user';
 
 // Generic fetch wrapper with error handling
 async function fetchApi<T>(
@@ -136,22 +140,26 @@ export async function sendMessage(
   }
 }
 
-// Stream chat completion (for Ollama)
+// Stream chat completion (via Backend with memory support)
 export async function* streamChatCompletion(
   messages: { role: string; content: string }[],
-  model: string = 'llama2',
-  systemPrompt?: string
+  model: string = 'qwen2.5:14b',
+  systemPrompt?: string,
+  userId: string = DEFAULT_USER_ID,
+  includeMemory: boolean = true
 ): AsyncGenerator<string, void, unknown> {
   const payload = {
+    user_id: userId,
     model,
     messages: systemPrompt
       ? [{ role: 'system', content: systemPrompt }, ...messages]
       : messages,
     stream: true,
+    include_memory: includeMemory,
   };
 
   try {
-    const response = await fetch(`${OLLAMA_URL}/api/chat`, {
+    const response = await fetch(`${API_URL}/chat`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -176,19 +184,62 @@ export async function* streamChatCompletion(
       const lines = chunk.split('\n').filter(Boolean);
 
       for (const line of lines) {
-        try {
-          const parsed = JSON.parse(line);
-          if (parsed.message?.content) {
-            yield parsed.message.content;
+        if (line.startsWith('data: ')) {
+          const data = line.slice(6);
+          if (data === '[DONE]') return;
+          try {
+            const parsed = JSON.parse(data);
+            if (parsed.content) {
+              yield parsed.content;
+            }
+          } catch {
+            // Skip invalid JSON lines
           }
-        } catch {
-          // Skip invalid JSON lines
         }
       }
     }
   } catch (error) {
     console.error('Stream error:', error);
     throw error;
+  }
+}
+
+// Non-streaming chat completion
+export async function sendChatMessage(
+  messages: { role: string; content: string }[],
+  model: string = 'qwen2.5:14b',
+  systemPrompt?: string,
+  userId: string = DEFAULT_USER_ID,
+  includeMemory: boolean = true
+): Promise<ApiResponse<{ response: string; model: string }>> {
+  const payload = {
+    user_id: userId,
+    model,
+    messages: systemPrompt
+      ? [{ role: 'system', content: systemPrompt }, ...messages]
+      : messages,
+    stream: false,
+    include_memory: includeMemory,
+  };
+
+  try {
+    const response = await fetch(`${API_URL}/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return { success: true, data };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Unknown error occurred',
+    };
   }
 }
 
@@ -233,33 +284,140 @@ export async function updateSettings(settings: Partial<Settings>): Promise<ApiRe
   });
 }
 
-// Memory API
-export async function getMemories(): Promise<ApiResponse<Memory[]>> {
-  return fetchApi<Memory[]>('/api/memories');
+// Memory API (connects to backend)
+export async function getMemories(userId: string = DEFAULT_USER_ID): Promise<ApiResponse<Memory[]>> {
+  try {
+    const response = await fetch(`${API_URL}/memory/${userId}`);
+    if (!response.ok) throw new Error('Failed to fetch memories');
+    const data = await response.json();
+    return { success: true, data: data.memories || [] };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch memories',
+    };
+  }
 }
 
-export async function addMemory(key: string, value: string): Promise<ApiResponse<Memory>> {
-  return fetchApi<Memory>('/api/memories', {
-    method: 'POST',
-    body: JSON.stringify({ key, value }),
-  });
+export async function addMemory(
+  key: string,
+  value: string,
+  category: 'preferences' | 'writing_style' | 'rules' | 'general' = 'general',
+  userId: string = DEFAULT_USER_ID
+): Promise<ApiResponse<Memory>> {
+  try {
+    const response = await fetch(`${API_URL}/memory`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ user_id: userId, key, value, category }),
+    });
+    if (!response.ok) throw new Error('Failed to add memory');
+    const data = await response.json();
+    return { success: true, data };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to add memory',
+    };
+  }
 }
 
-export async function deleteMemory(id: string): Promise<ApiResponse<void>> {
-  return fetchApi<void>(`/api/memories/${id}`, {
-    method: 'DELETE',
-  });
+export async function deleteMemory(
+  key: string,
+  userId: string = DEFAULT_USER_ID
+): Promise<ApiResponse<void>> {
+  try {
+    const response = await fetch(`${API_URL}/memory/${userId}/${key}`, {
+      method: 'DELETE',
+    });
+    if (!response.ok) throw new Error('Failed to delete memory');
+    return { success: true, data: undefined };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to delete memory',
+    };
+  }
 }
 
-// Ollama Models
+// Chat History API
+export async function getChatHistory(
+  userId: string = DEFAULT_USER_ID,
+  limit: number = 50
+): Promise<ApiResponse<{ history: Message[]; count: number }>> {
+  try {
+    const response = await fetch(`${API_URL}/history/${userId}?limit=${limit}`);
+    if (!response.ok) throw new Error('Failed to fetch history');
+    const data = await response.json();
+    return { success: true, data };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch history',
+    };
+  }
+}
+
+// File Upload API
+export async function uploadPDF(
+  file: File,
+  userId: string = DEFAULT_USER_ID
+): Promise<ApiResponse<{ file_id: string; extracted_text: string }>> {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('user_id', userId);
+
+  try {
+    const response = await fetch(`${API_URL}/upload/pdf`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!response.ok) throw new Error('Failed to upload PDF');
+    const data = await response.json();
+    return { success: true, data };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to upload PDF',
+    };
+  }
+}
+
+export async function uploadImage(
+  file: File,
+  prompt: string = 'Describe this image in detail.',
+  userId: string = DEFAULT_USER_ID
+): Promise<ApiResponse<{ file_id: string; extracted_text: string }>> {
+  const formData = new FormData();
+  formData.append('file', file);
+  formData.append('user_id', userId);
+  formData.append('prompt', prompt);
+
+  try {
+    const response = await fetch(`${API_URL}/upload/image`, {
+      method: 'POST',
+      body: formData,
+    });
+    if (!response.ok) throw new Error('Failed to upload image');
+    const data = await response.json();
+    return { success: true, data };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to upload image',
+    };
+  }
+}
+
+// Ollama Models (via backend)
 export async function getOllamaModels(): Promise<ApiResponse<string[]>> {
   try {
-    const response = await fetch(`${OLLAMA_URL}/api/tags`);
+    const response = await fetch(`${API_URL}/models`);
     if (!response.ok) throw new Error('Failed to fetch models');
     const data = await response.json();
     return {
       success: true,
-      data: data.models?.map((m: { name: string }) => m.name) || [],
+      data: data.models || [],
     };
   } catch (error) {
     return {
@@ -269,8 +427,223 @@ export async function getOllamaModels(): Promise<ApiResponse<string[]>> {
   }
 }
 
-// Export API URLs for external use
+// =============================================================================
+// WEB SEARCH API (Opt-In)
+// =============================================================================
+
+export interface WebSearchResult {
+  title: string;
+  url: string;
+  snippet: string;
+}
+
+export interface WebScrapeResult {
+  context: string;
+  sources: { url: string; title: string; word_count: number }[];
+}
+
+/**
+ * Search the web using DuckDuckGo.
+ * Returns results that user can approve before scraping.
+ */
+export async function webSearch(
+  query: string,
+  maxResults: number = 5
+): Promise<ApiResponse<WebSearchResult[]>> {
+  try {
+    const response = await fetch(`${API_URL}/web/search`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query, max_results: maxResults }),
+    });
+    if (!response.ok) throw new Error('Web search failed');
+    const data = await response.json();
+    return { success: true, data: data.results || [] };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Web search failed',
+    };
+  }
+}
+
+/**
+ * Scrape user-approved URLs and get RAG context.
+ * User must explicitly approve URLs before calling this.
+ */
+export async function webScrape(
+  urls: string[]
+): Promise<ApiResponse<WebScrapeResult>> {
+  try {
+    const response = await fetch(`${API_URL}/web/scrape`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ urls, user_approved: true }),
+    });
+    if (!response.ok) throw new Error('Web scraping failed');
+    const data = await response.json();
+    return {
+      success: true,
+      data: { context: data.context, sources: data.sources },
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Web scraping failed',
+    };
+  }
+}
+
+/**
+ * Chat with web context (RAG-enhanced).
+ */
+export async function webEnhancedChat(
+  messages: { role: string; content: string }[],
+  webContext: string,
+  webSources: { url: string; title: string }[],
+  model: string = 'qwen2.5:14b',
+  userId: string = DEFAULT_USER_ID
+): Promise<ApiResponse<{ response: string; sources: { url: string; title: string }[] }>> {
+  try {
+    const response = await fetch(`${API_URL}/web/chat`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userId,
+        messages,
+        model,
+        web_context: webContext,
+        web_sources: webSources,
+        stream: false,
+        include_memory: true,
+      }),
+    });
+    if (!response.ok) throw new Error('Web-enhanced chat failed');
+    const data = await response.json();
+    return {
+      success: true,
+      data: { response: data.response, sources: data.sources || [] },
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Web-enhanced chat failed',
+    };
+  }
+}
+
+// =============================================================================
+// DOCUMENT MANAGEMENT API
+// =============================================================================
+
+export interface UserDocument {
+  id: string;
+  filename: string;
+  type: string;
+  has_text: boolean;
+  text_preview: string | null;
+  created_at: string;
+}
+
+/**
+ * Get all uploaded documents for a user.
+ */
+export async function getUserDocuments(
+  userId: string = DEFAULT_USER_ID
+): Promise<ApiResponse<UserDocument[]>> {
+  try {
+    const response = await fetch(`${API_URL}/documents/${userId}`);
+    if (!response.ok) throw new Error('Failed to fetch documents');
+    const data = await response.json();
+    return { success: true, data: data.documents || [] };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to fetch documents',
+    };
+  }
+}
+
+/**
+ * Delete a document.
+ */
+export async function deleteDocument(
+  documentId: string,
+  userId: string = DEFAULT_USER_ID
+): Promise<ApiResponse<void>> {
+  try {
+    const response = await fetch(`${API_URL}/documents/${userId}/${documentId}`, {
+      method: 'DELETE',
+    });
+    if (!response.ok) throw new Error('Failed to delete document');
+    return { success: true, data: undefined };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to delete document',
+    };
+  }
+}
+
+/**
+ * Chat with specific documents as context.
+ */
+export async function chatWithDocuments(
+  messages: { role: string; content: string }[],
+  documentIds: string[],
+  model: string = 'qwen2.5:14b',
+  userId: string = DEFAULT_USER_ID
+): Promise<ApiResponse<{ response: string; documents_used: string[] }>> {
+  try {
+    const response = await fetch(`${API_URL}/chat/with-docs?${documentIds.map(id => `document_ids=${id}`).join('&')}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        user_id: userId,
+        messages,
+        model,
+        stream: false,
+        include_memory: true,
+      }),
+    });
+    if (!response.ok) throw new Error('Chat with documents failed');
+    const data = await response.json();
+    return {
+      success: true,
+      data: { response: data.response, documents_used: data.documents_used || [] },
+    };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Chat with documents failed',
+    };
+  }
+}
+
+/**
+ * Get image analysis capabilities info.
+ */
+export async function getImageAnalysisInfo(): Promise<ApiResponse<{
+  image_support: boolean;
+  available_multimodal_models: string[];
+  recommended_models: Record<string, { vram: string; description: string; install: string }>;
+}>> {
+  try {
+    const response = await fetch(`${API_URL}/image/info`);
+    if (!response.ok) throw new Error('Failed to get image info');
+    const data = await response.json();
+    return { success: true, data };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'Failed to get image info',
+    };
+  }
+}
+
+// Export API URLs and user ID for external use
 export const apiConfig = {
   API_URL,
   OLLAMA_URL,
+  DEFAULT_USER_ID,
 };
