@@ -1,218 +1,331 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
-import { SparklesIcon, BrainIcon, WifiOffIcon, ServerIcon } from '@/components/Icons';
-import Navbar from '@/components/layout/Navbar';
-import Footer from '@/components/layout/Footer';
-import AnimatedBackground from '@/components/ui/AnimatedBackground';
-import GlassCard from '@/components/ui/GlassCard';
-import Button from '@/components/ui/Button';
-import Cube3D from '@/components/3d/Cube3D';
+import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
+import HeadphoneScroll from './HeadphoneScroll';
 
-const features = [
-  {
-    icon: WifiOffIcon,
-    title: '100% Offline',
-    description: 'Your conversations never leave your device. Complete privacy guaranteed.',
-    color: 'violet',
-  },
-  {
-    icon: BrainIcon,
-    title: 'Local AI Power',
-    description: 'Powered by Ollama, run any open-source LLM directly on your machine.',
-    color: 'cyan',
-  },
-  {
-    icon: ServerIcon,
-    title: 'No Cloud Required',
-    description: 'Zero dependency on external servers. Works without internet connection.',
-    color: 'emerald',
-  },
+// Core capabilities
+const capabilities = [
+  { label: 'Response Time', value: '<50ms' },
+  { label: 'Privacy', value: '100%' },
+  { label: 'Models', value: '∞' },
+  { label: 'Cloud Deps', value: '0' },
 ];
 
-const stats = [
-  { value: '100%', label: 'Private' },
-  { value: '0', label: 'Data Sent' },
-  { value: '∞', label: 'Possibilities' },
+// Features for ARCHON
+const features = [
+  {
+    title: 'Local LLM Engine',
+    description: 'Direct integration with Ollama. Run Llama, Mistral, Phi, or any model entirely on your hardware.',
+    tag: 'CORE',
+  },
+  {
+    title: 'Web Intelligence',
+    description: 'Real-time web search and retrieval. Get current information while keeping processing local.',
+    tag: 'SEARCH',
+  },
+  {
+    title: 'Zero Telemetry',
+    description: 'No data collection. No analytics. No external calls. Your conversations exist only on your machine.',
+    tag: 'PRIVACY',
+  },
+  {
+    title: 'System Control',
+    description: 'Custom personas, temperature controls, context management. Full authority over AI behavior.',
+    tag: 'CONTROL',
+  },
 ];
 
 export default function HomePage() {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
-    <div className="min-h-screen">
-      <AnimatedBackground />
-      <Navbar />
-
-      {/* Hero Section */}
-      <section className="relative min-h-screen flex items-center pt-20">
-        <div className="max-w-7xl mx-auto px-6 py-20 grid lg:grid-cols-2 gap-12 items-center">
-          {/* Left Content */}
-          <div className="space-y-8">
-            {/* Badge */}
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-violet-500/30">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-violet-500" />
-              </span>
-              <span className="text-sm text-white/80">Powered by Local AI</span>
-            </div>
-
-            {/* Heading */}
-            <h1 className="text-5xl md:text-6xl lg:text-7xl font-bold leading-tight">
-              <span className="text-white">Your AI,</span>
-              <br />
-              <span className="bg-gradient-to-r from-violet-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
-                Your Rules
-              </span>
-            </h1>
-
-            {/* Description */}
-            <p className="text-lg md:text-xl text-white/60 max-w-lg leading-relaxed">
-              Experience the power of AI without compromising your privacy. 
-              OwnGPT runs entirely on your machine — your data never leaves your device.
-            </p>
-
-            {/* CTAs */}
-            <div className="flex flex-wrap gap-4">
-              <Link href="/chat">
-                <Button variant="primary" size="lg">
-                  <SparklesIcon size={20} />
-                  Start Chatting
-                </Button>
-              </Link>
-              <Link href="/about">
-                <Button variant="secondary" size="lg">
-                  Learn More
-                </Button>
-              </Link>
-            </div>
-
-            {/* Stats */}
-            <div className="flex gap-8 pt-8 border-t border-white/10">
-              {stats.map((stat) => (
-                <div key={stat.label}>
-                  <div className="text-3xl font-bold bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">
-                    {stat.value}
-                  </div>
-                  <div className="text-sm text-white/50">{stat.label}</div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Right Content - 3D Element */}
-          <div className="relative h-[400px] lg:h-[500px]">
-            <Cube3D />
-          </div>
+    <div className="min-h-screen bg-[#0a0a0a]">
+      {/* Fixed Navigation - Swiss Style */}
+      <nav className="fixed top-0 left-0 right-0 z-50 px-6 py-5 mix-blend-difference">
+        <div className="max-w-7xl mx-auto flex items-center justify-between">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="flex items-center gap-3"
+          >
+            <div className="w-2 h-2 bg-[#D4A012]" />
+            <span className="text-white font-mono text-sm tracking-[0.2em]">ARCHON</span>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="flex items-center gap-8"
+          >
+            <a href="#capabilities" className="text-white/60 hover:text-[#D4A012] text-xs tracking-[0.15em] uppercase transition-colors font-mono">
+              Specs
+            </a>
+            <a href="#features" className="text-white/60 hover:text-[#D4A012] text-xs tracking-[0.15em] uppercase transition-colors font-mono">
+              Features
+            </a>
+            <a href="/chat" className="px-4 py-2 bg-[#D4A012] text-black text-xs font-medium tracking-[0.1em] uppercase hover:bg-[#E8B414] transition-colors">
+              Launch
+            </a>
+          </motion.div>
         </div>
+      </nav>
 
-        {/* Scroll indicator */}
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 animate-bounce">
-          <span className="text-xs text-white/40">Scroll to explore</span>
-          <svg className="w-6 h-6 text-white/40" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-          </svg>
+      {/* Scrollytelling Hero Section */}
+      <HeadphoneScroll />
+
+      {/* Name Explanation - Swiss Typography */}
+      <section className="relative py-24 bg-[#0a0a0a] border-t border-white/5">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="grid md:grid-cols-12 gap-8">
+            {/* Left - Large Typography */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8 }}
+              viewport={{ once: true }}
+              className="md:col-span-5"
+            >
+              <div className="text-xs text-[#D4A012] tracking-[0.3em] uppercase font-mono mb-4">Etymology</div>
+              <h2 className="text-6xl md:text-7xl font-bold text-white tracking-tighter leading-none">
+                ἄρχων
+              </h2>
+              <p className="text-white/40 text-sm mt-4 font-mono">Greek: Archōn</p>
+            </motion.div>
+            
+            {/* Right - Definition */}
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.1 }}
+              viewport={{ once: true }}
+              className="md:col-span-7 md:border-l border-white/10 md:pl-8"
+            >
+              <div className="space-y-6">
+                <div>
+                  <div className="text-xs text-white/30 tracking-[0.2em] uppercase font-mono mb-2">Meaning</div>
+                  <p className="text-xl text-white/80">Ruler. Overseer. Authority.</p>
+                </div>
+                <div>
+                  <div className="text-xs text-white/30 tracking-[0.2em] uppercase font-mono mb-2">Philosophy</div>
+                  <p className="text-white/50 leading-relaxed">
+                    System-level intelligence that governs, reasons, and controls. 
+                    ARCHON represents sovereign AI — technology that answers only to you.
+                  </p>
+                </div>
+              </div>
+            </motion.div>
+          </div>
         </div>
       </section>
 
-      {/* Features Section */}
-      <section className="py-32 relative">
+      {/* Capabilities Section - Irregular Swiss Grid */}
+      <section id="capabilities" className="relative py-32 bg-[#0a0a0a]">
         <div className="max-w-7xl mx-auto px-6">
-          {/* Section header */}
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
-              Why <span className="bg-gradient-to-r from-violet-400 to-cyan-400 bg-clip-text text-transparent">OwnGPT</span>?
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true, margin: '-100px' }}
+            className="mb-16"
+          >
+            <div className="text-xs text-[#D4A012] tracking-[0.3em] uppercase font-mono mb-4">System Specifications</div>
+            <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tighter">
+              Technical Overview
             </h2>
-            <p className="text-lg text-white/50 max-w-2xl mx-auto">
-              Built for those who value privacy without sacrificing the power of AI
-            </p>
-          </div>
+          </motion.div>
 
-          {/* Feature cards */}
-          <div className="grid md:grid-cols-3 gap-6">
-            {features.map((feature, index) => (
-              <GlassCard 
-                key={feature.title} 
-                hover 
-                glow={feature.color as 'violet' | 'cyan' | 'emerald'}
-                className="group"
+          {/* Irregular Grid Layout */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-white/10">
+            {capabilities.map((spec, index) => (
+              <motion.div
+                key={spec.label}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.6, delay: index * 0.1 }}
+                viewport={{ once: true }}
+                className={`bg-[#0a0a0a] p-8 md:p-12 ${index === 1 ? 'md:col-span-1' : ''}`}
               >
-                <div className={`
-                  w-14 h-14 rounded-2xl mb-6 flex items-center justify-center
-                  bg-gradient-to-br transition-transform duration-300 group-hover:scale-110
-                  ${feature.color === 'violet' ? 'from-violet-600/20 to-violet-600/5 text-violet-400' : ''}
-                  ${feature.color === 'cyan' ? 'from-cyan-600/20 to-cyan-600/5 text-cyan-400' : ''}
-                  ${feature.color === 'emerald' ? 'from-emerald-600/20 to-emerald-600/5 text-emerald-400' : ''}
-                `}>
-                  <feature.icon size={28} />
+                <div className="text-5xl md:text-6xl font-bold text-[#D4A012] tracking-tighter mb-3 font-mono">
+                  {spec.value}
                 </div>
-                <h3 className="text-xl font-semibold mb-3">{feature.title}</h3>
-                <p className="text-white/50 leading-relaxed">{feature.description}</p>
-              </GlassCard>
+                <div className="text-xs text-white/40 tracking-[0.2em] uppercase font-mono">
+                  {spec.label}
+                </div>
+              </motion.div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* How it Works */}
-      <section className="py-32 relative overflow-hidden">
-        <div className="absolute inset-0 bg-gradient-to-b from-violet-900/10 to-transparent" />
-        
-        <div className="max-w-7xl mx-auto px-6 relative">
-          <div className="text-center mb-16">
-            <h2 className="text-4xl md:text-5xl font-bold mb-4">
+      {/* Features Grid - Asymmetric Boxes */}
+      <section id="features" className="relative py-32 bg-[#0a0a0a]">
+        <div className="max-w-7xl mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true, margin: '-100px' }}
+            className="mb-16"
+          >
+            <div className="text-xs text-[#D4A012] tracking-[0.3em] uppercase font-mono mb-4">Capabilities</div>
+            <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tighter">
+              Core Functions
+            </h2>
+          </motion.div>
+
+          {/* Asymmetric Scandinavian Grid */}
+          <div className="grid md:grid-cols-12 gap-4">
+            {features.map((feature, index) => {
+              // Create irregular layout
+              const colSpans = ['md:col-span-7', 'md:col-span-5', 'md:col-span-5', 'md:col-span-7'];
+              const heights = ['md:row-span-1', 'md:row-span-1', 'md:row-span-1', 'md:row-span-1'];
+              
+              return (
+                <motion.div
+                  key={feature.title}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.6, delay: index * 0.1 }}
+                  viewport={{ once: true }}
+                  className={`group ${colSpans[index]} ${heights[index]} p-8 md:p-10 border border-white/10 hover:border-[#D4A012]/50 bg-white/[0.02] hover:bg-[#D4A012]/5 transition-all duration-500`}
+                >
+                  <div className="flex items-start justify-between mb-6">
+                    <span className="text-[10px] text-[#D4A012] tracking-[0.3em] uppercase font-mono px-2 py-1 border border-[#D4A012]/30">
+                      {feature.tag}
+                    </span>
+                    <span className="text-white/20 text-xs font-mono">0{index + 1}</span>
+                  </div>
+                  <h3 className="text-xl md:text-2xl font-bold text-white tracking-tight mb-4">
+                    {feature.title}
+                  </h3>
+                  <p className="text-white/50 leading-relaxed text-sm">
+                    {feature.description}
+                  </p>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* Architecture Diagram Section */}
+      <section className="relative py-32 bg-[#0a0a0a] border-t border-white/5">
+        <div className="max-w-7xl mx-auto px-6">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+            className="text-center mb-16"
+          >
+            <div className="text-xs text-[#D4A012] tracking-[0.3em] uppercase font-mono mb-4">Architecture</div>
+            <h2 className="text-4xl md:text-5xl font-bold text-white tracking-tighter">
               How It Works
             </h2>
-            <p className="text-lg text-white/50 max-w-2xl mx-auto">
-              Get started in three simple steps
-            </p>
-          </div>
+          </motion.div>
 
-          <div className="grid md:grid-cols-3 gap-8">
+          {/* Minimalist Flow Diagram */}
+          <div className="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-0">
             {[
-              { step: '01', title: 'Install Ollama', desc: 'Download and install Ollama on your machine to run AI models locally.' },
-              { step: '02', title: 'Pull a Model', desc: 'Choose and download your preferred AI model with a single command.' },
-              { step: '03', title: 'Start Chatting', desc: 'Launch OwnGPT and enjoy private, powerful AI conversations.' },
+              { label: 'You', sub: 'Query' },
+              { label: 'ARCHON', sub: 'Interface' },
+              { label: 'Ollama', sub: 'Engine' },
+              { label: 'Response', sub: 'Local' },
             ].map((item, i) => (
-              <div key={item.step} className="relative">
-                {i < 2 && (
-                  <div className="hidden md:block absolute top-12 left-full w-full h-px bg-gradient-to-r from-violet-500/50 to-transparent -translate-x-6" />
+              <React.Fragment key={item.label}>
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  whileInView={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5, delay: i * 0.15 }}
+                  viewport={{ once: true }}
+                  className={`
+                    w-32 h-32 flex flex-col items-center justify-center border
+                    ${i === 1 ? 'border-[#D4A012] bg-[#D4A012]/10' : 'border-white/20'}
+                  `}
+                >
+                  <span className={`text-lg font-bold tracking-tight ${i === 1 ? 'text-[#D4A012]' : 'text-white'}`}>
+                    {item.label}
+                  </span>
+                  <span className="text-xs text-white/40 font-mono mt-1">{item.sub}</span>
+                </motion.div>
+                {i < 3 && (
+                  <div className="w-8 md:w-16 h-px bg-white/20 hidden md:block" />
                 )}
-                <div className="text-6xl font-bold text-violet-500/20 mb-4">{item.step}</div>
-                <h3 className="text-xl font-semibold mb-2">{item.title}</h3>
-                <p className="text-white/50">{item.desc}</p>
-              </div>
+              </React.Fragment>
             ))}
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-32">
-        <div className="max-w-4xl mx-auto px-6">
-          <GlassCard className="text-center py-16 relative overflow-hidden">
-            {/* Background glow */}
-            <div className="absolute inset-0 bg-gradient-to-r from-violet-600/10 via-transparent to-cyan-600/10" />
-            
-            <div className="relative">
-              <h2 className="text-4xl md:text-5xl font-bold mb-4">
-                Ready to Own Your AI?
-              </h2>
-              <p className="text-lg text-white/50 mb-8 max-w-xl mx-auto">
-                Join the privacy revolution. Start chatting with your personal AI assistant today.
-              </p>
-              <Link href="/chat">
-                <Button variant="primary" size="lg">
-                  <SparklesIcon size={20} />
-                  Launch OwnGPT
-                </Button>
-              </Link>
+      {/* Final CTA Section */}
+      <section className="relative py-32 bg-[#0a0a0a] overflow-hidden">
+        {/* Geometric Accent */}
+        <div className="absolute top-0 right-0 w-1/3 h-full bg-[#D4A012]/5 -skew-x-12 translate-x-1/4" />
+        
+        <div className="max-w-4xl mx-auto px-6 relative">
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8 }}
+            viewport={{ once: true }}
+            className="text-center"
+          >
+            <div className="text-xs text-[#D4A012] tracking-[0.3em] uppercase font-mono mb-6">Initialize</div>
+            <h2 className="text-5xl md:text-7xl font-bold text-white tracking-tighter mb-6">
+              Take Control.
+            </h2>
+            <p className="text-lg text-white/50 mb-4 max-w-xl mx-auto">
+              Your intelligence. Your rules. Your machine.
+            </p>
+            <p className="text-sm text-white/30 mb-10 font-mono">
+              No signup. No cloud. No compromise.
+            </p>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+              <a 
+                href="/chat"
+                className="w-full sm:w-auto px-10 py-4 bg-[#D4A012] text-black font-medium tracking-[0.1em] uppercase hover:bg-[#E8B414] transition-colors text-sm"
+              >
+                Launch ARCHON
+              </a>
+              <a 
+                href="/about"
+                className="w-full sm:w-auto px-10 py-4 border border-white/20 text-white/80 font-medium tracking-[0.1em] uppercase hover:border-[#D4A012] hover:text-[#D4A012] transition-colors text-sm"
+              >
+                Documentation
+              </a>
             </div>
-          </GlassCard>
+          </motion.div>
         </div>
       </section>
 
-      <Footer />
+      {/* Minimal Footer - Swiss Style */}
+      <footer className="py-8 border-t border-white/10 bg-[#0a0a0a]">
+        <div className="max-w-7xl mx-auto px-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
+            <div className="flex items-center gap-3">
+              <div className="w-2 h-2 bg-[#D4A012]" />
+              <span className="text-white/60 text-xs font-mono tracking-[0.15em]">ARCHON AI</span>
+            </div>
+            <div className="text-white/30 text-xs font-mono">
+              Local Intelligence Engine — v1.0
+            </div>
+            <div className="flex items-center gap-6">
+              <a href="#" className="text-white/30 hover:text-[#D4A012] text-xs font-mono transition-colors">
+                GitHub
+              </a>
+              <a href="#" className="text-white/30 hover:text-[#D4A012] text-xs font-mono transition-colors">
+                Docs
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

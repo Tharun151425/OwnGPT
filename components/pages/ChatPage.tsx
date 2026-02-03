@@ -26,6 +26,7 @@ interface WebSource {
 
 function ChatPageContent() {
   const { state } = useApp();
+  const [mounted, setMounted] = useState(false);
   
   // Web search state
   const [webSearchOpen, setWebSearchOpen] = useState(false);
@@ -35,6 +36,11 @@ function ChatPageContent() {
   // Document panel state
   const [documentPanelOpen, setDocumentPanelOpen] = useState(false);
   const [selectedDocIds, setSelectedDocIds] = useState<string[]>([]);
+
+  // Page mount effect
+  useEffect(() => {
+    setMounted(true);
+  }, []);
 
   // Listen for custom events from ChatInput
   useEffect(() => {
@@ -92,7 +98,7 @@ function ChatPageContent() {
   };
 
   return (
-    <div className="flex h-screen bg-background overflow-hidden">
+    <div className={`flex h-screen bg-background overflow-hidden transition-opacity duration-500 ${mounted ? 'opacity-100' : 'opacity-0'}`}>
       {/* Sidebar */}
       <Sidebar />
 

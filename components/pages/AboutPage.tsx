@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Navbar from '@/components/layout/Navbar';
 import Footer from '@/components/layout/Footer';
@@ -31,18 +31,24 @@ const techStack = [
   { name: 'Tailwind CSS 4', category: 'Styling' },
   { name: 'Ollama', category: 'AI Runtime' },
   { name: 'TypeScript', category: 'Language' },
-  { name: 'Vercel', category: 'Deployment' },
+  { name: 'FastAPI', category: 'Backend' },
   { name: 'React 19', category: 'UI Library' },
 ];
 
 export default function AboutPage() {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
   return (
     <div className="min-h-screen">
       <AnimatedBackground />
       <Navbar />
 
       {/* Hero */}
-      <section className="pt-32 pb-20">
+      <section className={`pt-32 pb-20 transition-all duration-700 ${mounted ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
         <div className="max-w-7xl mx-auto px-6">
           <div className="max-w-3xl">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass border border-violet-500/30 mb-6">

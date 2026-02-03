@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+public/ezgif-2fc1418ac2cdd0fc-jpg
+public/Smooth-cinematic-transition-1080
+public/ezgif-2fc1418ac2cdd0fc-jpg.zip
+public/Smooth-cinematic-transition-1080.zip
+
+public/*.zip
+public/ezgif-*
+public/Smooth-*
