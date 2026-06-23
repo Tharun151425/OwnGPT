@@ -1,50 +1,159 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# OwnGPT Root .gitignore
+# Security-critical exclusions for local-first AI system
 
-# dependencies
-/node_modules
-/.pnp
-.pnp.*
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+# =============================================================================
+# SENSITIVE DATA - NEVER COMMIT
+# =============================================================================
 
-# testing
-/coverage
+# Backend data directory (contains conversations, memories, files)
+backend/data/
+data/
 
-# next.js
-/.next/
-/out/
+# Database files
+*.db
+*.sqlite
+*.sqlite3
 
-# production
-/build
+# Log files (may contain conversation data)
+*.log
+owngpt.log
 
-# misc
+# Upload directories
+uploads/
+backend/uploads/
+
+# =============================================================================
+# ENVIRONMENT FILES
+# =============================================================================
+
+# Environment variables (may contain tokens/keys)
+.env
+.env.local
+.env.development
+.env.production
+.env*.local
+*.env
+
+# ngrok configuration (contains auth token)
+ngrok.yml
+
+# =============================================================================
+# PYTHON
+# =============================================================================
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+ENV/
+
+# Distribution / packaging
+dist/
+build/
+*.egg-info/
+*.egg
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/
+
+# mypy
+.mypy_cache/
+
+# =============================================================================
+# NODE.JS / NEXT.JS
+# =============================================================================
+
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Vercel
+.vercel
+
+# =============================================================================
+# IDE / EDITOR
+# =============================================================================
+
+# VS Code
+.vscode/
+*.code-workspace
+
+# JetBrains
+.idea/
+*.iml
+
+# Vim
+*.swp
+*.swo
+*~
+
+# =============================================================================
+# OS
+# =============================================================================
+
+# macOS
 .DS_Store
-*.pem
+.AppleDouble
+.LSOverride
+._*
 
-# debug
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# Linux
+*~
+.directory
+
+# =============================================================================
+# MISC
+# =============================================================================
+
+# Debug files
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
-.env*
+# Temporary files
+*.tmp
+*.temp
+*.bak
 
-# vercel
-.vercel
+# Certificate files (may be private keys)
+*.pem
+*.key
+*.crt
 
-# typescript
-*.tsbuildinfo
-next-env.d.ts
+# Backup directories
+backups/
+*.backup
 
-public/ezgif-2fc1418ac2cdd0fc-jpg
-public/Smooth-cinematic-transition-1080
-public/ezgif-2fc1418ac2cdd0fc-jpg.zip
-public/Smooth-cinematic-transition-1080.zip
-
-public/*.zip
-public/ezgif-*
-public/Smooth-*
+# =============================================================================
+# SECURITY NOTES
+# =============================================================================
+# 
+# IMPORTANT: If you accidentally commit sensitive data:
+# 1. Remove from tracking: git rm --cached <file>
+# 2. Add to .gitignore
+# 3. Force push (if already pushed): Use git filter-branch or BFG Repo Cleaner
+# 4. Rotate any exposed credentials immediately
+#
+# Files that should ALWAYS be gitignored:
+# - ./data/owngpt.db (conversation history)
+# - ./data/uploads/* (user files)
+# - ./data/owngpt.log (may contain sensitive info)
+# - .env files (API keys, tokens)
